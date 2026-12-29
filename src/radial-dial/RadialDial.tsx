@@ -7,9 +7,9 @@ import {
   type KeyboardEvent,
   type PointerEvent as ReactPointerEvent,
 } from 'react'
-import { DialEngine } from './engine'
+import { DialEngine, type Rim } from './engine'
 import { STAGE, hitTest, type Hit } from './geometry'
-import type { DialSelection, DialTool, Readout } from './types'
+import type { DialMark, DialSelection, DialTool, DialTrigger, Readout } from './types'
 import './radial-dial.css'
 
 export interface RadialDialProps {
@@ -23,6 +23,18 @@ export interface RadialDialProps {
   spaceShortcut?: boolean
   /** Shows the line of guidance under the dial. */
   hint?: boolean
+  /**
+   * Keeps the dial open after a choice and shows a tool's actions as soon as it is highlighted.
+   * Only actions can be chosen. For repeated choices, such as rating a list.
+   */
+  keepOpen?: boolean
+  /** Replaces the selected tool on the closed pill. */
+  trigger?: DialTrigger
+  /** Colours a tool and one of its actions, by tool id. */
+  marks?: Record<string, DialMark>
+  /** Colour stops for the glowing edge. Define outside the component. */
+  rim?: Rim
+  onHighlight?: (highlight: DialSelection | null) => void
 }
 
 interface Slot extends Readout {
@@ -40,11 +52,14 @@ type Event =
   | { type: 'open'; tool: number | null }
   | { type: 'close' }
   | { type: 'highlight'; hit: Hit }
-  | { type: 'commit'; hit: Hit }
+  | { type: 'commit'; hit: Hit; stay?: boolean }
 
 const NOTHING: Hit = { tool: null, action: null }
 /** Pointer travel that turns a press into a drag. */
 const DRAG = 8
+
+const travelled = (a: { x: number; y: number }, b: { x: number; y: number }) =>
+  Math.hypot(a.x - b.x, a.y - b.y) > DRAG
 
 const readoutFor = (tools: DialTool[], hit: Hit, prompt: string): Readout => {
   if (hit.tool === null) return { value: prompt }
@@ -53,7 +68,7 @@ const readoutFor = (tools: DialTool[], hit: Hit, prompt: string): Readout => {
 }
 
 const size = ({ value, label }: Readout) =>
-  !label ? 'prompt' : value.length <= 4 ? 'large' : 'medium'
+  !label ? 'prompt' : value.length <= 4 ? 'large' : value.length <= 7 ? 'medium' : 'small'
 
 export function RadialDial({
   tools,
@@ -62,6 +77,11 @@ export function RadialDial({
   prompt = 'Where to?',
   spaceShortcut = true,
   hint = true,
+  keepOpen = false,
+  trigger,
+  marks,
+  rim,
+  onHighlight,
 }: RadialDialProps) {
   const uid = useId()
   const root = useRef<HTMLDivElement>(null)
@@ -70,7 +90,9 @@ export function RadialDial({
   const cursor = useRef<HTMLDivElement>(null)
   const ripple = useRef<HTMLSpanElement>(null)
   const engine = useRef<DialEngine>(null)
-  const press = useRef<{ id: number; opening: boolean } | null>(null)
+  const press = useRef<{ id: number; opening: boolean; seen: number | null; x: number; y: number } | null>(
+    null,
+  )
   /** While set, the pointer must travel from here before it counts. */
   const anchor = useRef<{ x: number; y: number } | null>(null)
 
@@ -79,6 +101,7 @@ export function RadialDial({
     if (event.type === 'commit') {
       const { tool, action } = event.hit
       if (tool === null) return state
+      if (event.stay) return { ...state, selected: { tool, action } }
       return { ...state, ...NOTHING, open: false, used: true, selected: { tool, action } }
     }
     const hit = event.type === 'open' ? { tool: event.tool, action: null } : event.hit
@@ -129,32 +152,57 @@ export function RadialDial({
   }, [])
 
   useLayoutEffect(() => {
-    engine.current = new DialEngine(root.current!)
+    engine.current = new DialEngine(root.current!, rim)
     return () => {
       engine.current?.destroy()
       engine.current = null
     }
-  }, [tools])
+  }, [tools, rim])
 
   useLayoutEffect(() => {
     live.current = state
-    engine.current?.update({ open, tool, action, wheel })
-  }, [state, open, tool, action, wheel, tools])
+    engine.current?.update({ open, tool, action, wheel, pinned: keepOpen })
+  }, [state, open, tool, action, wheel, tools, rim, keepOpen])
+
+  const highlighted = useRef(onHighlight)
+  highlighted.current = onHighlight
+  useEffect(() => {
+    highlighted.current?.(
+      tool === null
+        ? null
+        : {
+            tool: tools[tool].id,
+            action: action === null ? undefined : tools[tool].actions?.[action].id,
+          },
+    )
+  }, [tool, action, tools])
 
   const show = (first: number | null) => {
     dispatch({ type: 'open', tool: first })
     menu.current?.focus({ preventScroll: true })
   }
 
+  const report = (hit: Hit) => {
+    const chosen = tools[hit.tool!]
+    onSelect?.({
+      tool: chosen.id,
+      action: hit.action === null ? undefined : chosen.actions?.[hit.action].id,
+    })
+  }
+
+  const choose = (hit: Hit) => {
+    if (!keepOpen) return hide(hit)
+    if (hit.tool === null || hit.action === null) return
+    dispatch({ type: 'commit', hit, stay: true })
+    engine.current?.pulse(hit.tool)
+    report(hit)
+  }
+
   const hide = (commit?: Hit) => {
     press.current = null
     if (commit && commit.tool !== null) {
       dispatch({ type: 'commit', hit: commit })
-      const chosen = tools[commit.tool]
-      onSelect?.({
-        tool: chosen.id,
-        action: commit.action === null ? undefined : chosen.actions?.[commit.action].id,
-      })
+      report(commit)
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
         ripple.current?.animate(
           [
@@ -173,7 +221,7 @@ export function RadialDial({
     if (open || e.button !== 0) return
     e.preventDefault()
     const at = engine.current!.locate(e.clientX, e.clientY)
-    press.current = { id: e.pointerId, opening: true }
+    press.current = { id: e.pointerId, opening: true, seen: null, ...at }
     anchor.current = at
     // Touch would otherwise keep sending events to the pill as it changes shape.
     root.current!.setPointerCapture(e.pointerId)
@@ -192,37 +240,48 @@ export function RadialDial({
   useEffect(() => {
     if (!open) return
     const counts = tools.map((t) => t.actions?.length ?? 0)
-    const read = (at: { x: number; y: number }) => hitTest(at.x, at.y, counts, live.current)
+    const read = (at: { x: number; y: number }) => hitTest(at.x, at.y, counts, live.current, keepOpen)
 
     const track = (e: PointerEvent) => {
       const at = engine.current!.locate(e.clientX, e.clientY)
       moveCursor(e.pointerType, at)
       if (anchor.current) {
-        if (Math.hypot(at.x - anchor.current.x, at.y - anchor.current.y) < DRAG) return null
+        if (!travelled(anchor.current, at)) return null
         anchor.current = null
       }
       engine.current!.point(at)
       const hit = read(at)
+      // The first touch on a tool introduces it; its actions wait for a second touch or a drag.
+      const from = press.current
+      if (keepOpen && from && !from.opening && from.seen !== hit.tool && !travelled(from, at))
+        hit.action = null
       dispatch({ type: 'highlight', hit })
-      return { at, hit }
+      return { hit }
     }
     const move = (e: PointerEvent) => {
-      if (!press.current || press.current.id === e.pointerId) track(e)
+      const from = press.current
+      if (from && from.id !== e.pointerId) return
+      // Wedges slide once touched. Until the press becomes a drag, stay with the one it landed on.
+      if (from && !from.opening && !travelled(from, engine.current!.locate(e.clientX, e.clientY)))
+        return
+      track(e)
     }
     const down = (e: PointerEvent) => {
       if (e.button !== 0 || press.current) return
       const at = engine.current!.locate(e.clientX, e.clientY)
       if (Math.hypot(at.x, at.y) > 340) return hide()
       anchor.current = null
-      press.current = { id: e.pointerId, opening: false }
+      press.current = { id: e.pointerId, opening: false, seen: live.current.tool, ...at }
       track(e)
     }
     const up = (e: PointerEvent) => {
       const current = press.current
       if (current?.id !== e.pointerId) return
-      const result = track(e)
+      const at = engine.current!.locate(e.clientX, e.clientY)
+      const tapped = !current.opening && !travelled(current, at)
+      const hit = tapped ? live.current : track(e)?.hit
       press.current = null
-      if (result && result.hit.tool !== null) hide(result.hit)
+      if (hit && hit.tool !== null) choose({ tool: hit.tool, action: hit.action })
       else if (!current.opening) hide()
     }
     const cancel = () => {
@@ -238,7 +297,7 @@ export function RadialDial({
       removeEventListener('pointerup', up)
       removeEventListener('pointercancel', cancel)
     }
-  }, [open, tools])
+  }, [open, tools, keepOpen, onSelect])
 
   useEffect(() => {
     if (!spaceShortcut || open) return
@@ -294,7 +353,11 @@ export function RadialDial({
         break
       case 'Enter':
       case ' ':
-        if (!e.repeat) hide({ tool, action })
+        if (e.repeat) break
+        if (keepOpen && tool !== null && action === null && actions)
+          go({ tool, action: Math.floor((actions - 1) / 2) })
+        else if (keepOpen && tool === null) hide()
+        else choose({ tool, action })
         break
       case 'Escape':
         hide()
@@ -322,11 +385,14 @@ export function RadialDial({
   const current = tools[selected.tool]
   const currentAction = selected.action === null ? undefined : current.actions?.[selected.action]
 
+  const pill = trigger ?? { label: current.label, detail: currentAction?.label }
+
   const name = (h: Hit) => {
     if (h.tool === null) return ''
     const t = tools[h.tool]
     return h.action === null ? t.label : `${t.label} · ${t.actions![h.action].label}`
   }
+  const touch = matchMedia('(hover: none)').matches
   const guidance = open
     ? tool === null
       ? 'Drag from the button to a tool. Keep going to see its actions.'
@@ -335,7 +401,7 @@ export function RadialDial({
         : name(state)
     : state.used
       ? name(selected)
-      : 'Click the button to open the dial.'
+      : `${touch ? 'Tap' : 'Click'} the button to open the dial.`
 
   return (
     <div className="rd" data-open={open || undefined}>
@@ -347,7 +413,10 @@ export function RadialDial({
                 <g key={t.id}>
                   {t.actions?.map((a, j) => (
                     <g key={a.id} data-action={`t${i}a${j}`} style={{ display: 'none' }}>
-                      <path className="rd-wedge" />
+                      <path
+                        className="rd-wedge"
+                        style={{ fill: marks?.[t.id]?.action === a.id ? marks[t.id].colour : undefined }}
+                      />
                       <text className="rd-action-label">
                         <textPath href={`#${uid}arc${i}-${j}`} startOffset="50%">
                           {a.label}
@@ -356,7 +425,7 @@ export function RadialDial({
                     </g>
                   ))}
                   <g data-tool={`t${i}`} style={{ display: 'none' }}>
-                    <path className="rd-wedge" />
+                    <path className="rd-wedge" style={{ fill: marks?.[t.id]?.colour }} />
                     <g className="rd-icon">
                       <g transform="translate(-12 -12)">{t.icon}</g>
                     </g>
@@ -414,7 +483,7 @@ export function RadialDial({
               className="rd-core"
               aria-haspopup="menu"
               aria-expanded={open}
-              aria-label={`${name(selected).replace(' · ', ', ')}. Open dial`}
+              aria-label={`${trigger ? `${trigger.label} ${trigger.detail ?? ''}` : name(selected).replace(' · ', ', ')}. Open dial`}
               tabIndex={open ? -1 : 0}
               onPointerDown={openFromPress}
               onClick={(e) => {
@@ -428,12 +497,12 @@ export function RadialDial({
                 <span className="rd-pill">
                   <span className="rd-orb">
                     <svg viewBox="0 0 24 24" aria-hidden="true">
-                      {current.icon}
+                      {trigger?.icon ?? current.icon}
                     </svg>
                   </span>
                   <span className="rd-name">
-                    {current.label}
-                    {currentAction && <small>{currentAction.label}</small>}
+                    {pill.label}
+                    {pill.detail && <small>{pill.detail}</small>}
                   </span>
                   {spaceShortcut && <kbd>Space</kbd>}
                 </span>
@@ -464,15 +533,15 @@ export function RadialDial({
       >
         {tools.map((t, i) => (
           <div key={t.id} role="none">
-            <div role="menuitem" id={toolId(i)} onClick={() => hide({ tool: i, action: null })}>
-              {t.label}, {t.readout.value} {t.readout.label}
+            <div role="menuitem" id={toolId(i)} onClick={() => choose({ tool: i, action: null })}>
+              {t.description ?? `${t.label}, ${t.readout.value} ${t.readout.label ?? ''}`}
             </div>
             {t.actions?.map((a, j) => (
               <div
                 key={a.id}
                 role="menuitem"
                 id={actionId(i, j)}
-                onClick={() => hide({ tool: i, action: j })}
+                onClick={() => choose({ tool: i, action: j })}
               >
                 {t.label}, {a.label}
               </div>

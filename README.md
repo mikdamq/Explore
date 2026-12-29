@@ -4,9 +4,9 @@ A radial command dial for React. A pill opens into a ring of tools: direction pi
 
 ```bash
 npm install
-npm run dev     # demo
+npm run dev     # demo at /, heuristics piece at /heuristics.html
 npm test        # geometry and spring tests
-npm run build   # one self-contained dist/index.html
+npm run build   # self-contained dist/index.html and dist/heuristics.html
 ```
 
 ## Use
@@ -30,6 +30,16 @@ const tools: DialTool[] = [
 ```
 
 Copy `src/radial-dial` into a project to use it. React is its only dependency. Colours are the `--rd-*` variables at the top of `radial-dial.css`; they use `light-dark()`, so they follow the page's `color-scheme`.
+
+## Heuristic evaluation
+
+`src/heuristics` uses the same dial to run a heuristic evaluation: ten wedges for Jakob Nielsen's usability heuristics, with his 0 to 4 severity scale on the outer ring. It has a red and a black skin, set entirely through the `--rd-*` variables, and shows these extra props:
+
+- `keepOpen`: stay open after each choice, with actions on show as soon as a tool is highlighted.
+- `marks`: colour a tool and its chosen action.
+- `rim`: replace the colours of the glowing edge.
+- `trigger`: set the text and icon of the closed pill.
+- `onHighlight`: follow what is being pointed at.
 
 ## Controls
 

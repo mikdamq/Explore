@@ -43,6 +43,29 @@ describe('hitTest', () => {
     }
   })
 
+  it.each([8, 10, 12])('keeps the wedge that was pointed at, with %i tools', (n) => {
+    const plain = Array(n).fill(0)
+    for (let from = 0; from < n; from++) {
+      const { edges } = layout(n, from)
+      for (let to = 0; to < n; to++) {
+        const end = to + 1 < n ? edges[to + 1] : edges[0] + 360
+        const at = polar(150, (edges[to] + end) / 2)
+        const first = hitTest(...at, plain, { tool: from, action: null })
+        expect(first.tool).toBe(to)
+        expect(hitTest(...at, plain, first).tool).toBe(to)
+      }
+    }
+  })
+
+  it('reaches every pinned action, including those past the wedge edge', () => {
+    const five = Array(10).fill(5)
+    const prev = { tool: 2, action: null }
+    const found = [-36, -18, 0, 18, 36].map(
+      (d) => hitTest(...polar(230, restCentre(2, 10) + d), five, prev, true),
+    )
+    expect(found).toEqual([0, 1, 2, 3, 4].map((action) => ({ tool: 2, action })))
+  })
+
   it('has no action ring for a tool without actions', () => {
     expect(hitTest(...polar(230, 22), [0, 1, 1], none)).toEqual({ tool: 0, action: null })
   })

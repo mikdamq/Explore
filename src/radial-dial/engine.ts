@@ -1,9 +1,9 @@
 import {
   ACTION_INNER,
   ACTION_OUTER,
-  ACTION_SPAN,
   DISC_RADIUS,
   STAGE,
+  actionSpan,
   angleDelta,
   clamp,
   isFlipped,
@@ -32,8 +32,11 @@ const TICKS_PER_TOOL = 9
 const ICON = 21
 const ICON_GAP = 9
 
-/** Rim colours around a wedge: two warm-to-cool passes with quiet stretches between. */
-const RIM: [number, string][] = [
+/** Colour stops around the edge of the active wedge, from 0 to 1. The ends should match. */
+export type Rim = [stop: number, colour: string][]
+
+/** Two warm-to-cool passes with quiet stretches between. */
+const RIM: Rim = [
   [0, 'rgba(255,106,19,1)'],
   [0.09, 'rgba(255,178,46,1)'],
   [0.17, 'rgba(255,240,214,.55)'],
@@ -52,6 +55,8 @@ export interface EngineState {
   open: boolean
   tool: number | null
   action: number | null
+  /** Keeps the actions of the highlighted tool on show, even before the pointer reaches them. */
+  pinned: boolean
   /** Position of the current readout on the centre wheel. */
   wheel: number
 }
@@ -96,7 +101,7 @@ const one = <T extends Element>(root: Element, selector: string) => {
  * writes to the DOM directly, so a frame costs no renders. It sleeps once all is at rest.
  */
 export class DialEngine {
-  private state: EngineState = { open: false, tool: null, action: null, wheel: 0 }
+  private state: EngineState = { open: false, tool: null, action: null, pinned: false, wheel: 0 }
   private tools: ToolWedge[]
   private springs: Spring[] = []
   /** Springs that move things, as opposed to fading them. Reduced motion skips these. */
@@ -124,13 +129,18 @@ export class DialEngine {
   private frame = 0
   private pixels = 0
   private scale = 1
+  /** Enlarges text as the dial shrinks, so it stays readable on a phone. */
+  private type = 1
   private tick = '#888'
   private tickHot = '#1f7fb5'
   private textWidths = new Map<Element, number>()
   private motionQuery = matchMedia('(prefers-reduced-motion: reduce)')
   private teardown: () => void
 
-  constructor(private root: HTMLElement) {
+  constructor(
+    private root: HTMLElement,
+    private colours: Rim = RIM,
+  ) {
     this.body = one(root, '.rd-body')
     this.core = one(root, '.rd-core')
     this.shell = one(root, '.rd-shell')
@@ -226,11 +236,18 @@ export class DialEngine {
       t.inner.target = shape.inner[i]
       t.outer.target = shape.outer[i]
       t.on.target = t.reveal.target = active ? 1 : 0
-      t.ring.target = active && action !== null ? 1 : 0
+      t.ring.target = active && (action !== null || next.pinned) ? 1 : 0
       if (active && action !== null) t.hot = action
+      else if (active && tool !== prev.tool) t.hot = (t.actions.length - 1) / 2
       t.actions.forEach((a, j) => (a.on.target = active && action === j ? 1 : 0))
     })
     this.wheel.target = next.wheel
+    this.wake()
+  }
+
+  /** A short outward kick, to confirm a choice while the dial stays open. */
+  pulse(tool: number) {
+    if (!this.motionQuery.matches) this.tools[tool].outer.velocity += 520
     this.wake()
   }
 
@@ -258,7 +275,10 @@ export class DialEngine {
     const width = this.root.clientWidth
     if (!width) return
     this.scale = width / STAGE
+    this.type = clamp(0.85 / this.scale, 1, 1.32)
+    this.textWidths.clear()
     this.root.style.setProperty('--rd-scale', String(this.scale))
+    this.root.style.setProperty('--rd-type', this.type.toFixed(3))
     const pixels = Math.round(width * Math.min(devicePixelRatio || 1, 2.5))
     if (pixels !== this.pixels) {
       this.pixels = pixels
@@ -387,9 +407,13 @@ export class DialEngine {
         t.litPath.setAttribute('d', d)
         t.litIcon.setAttribute('transform', place)
         const labelAngle = mid + direction * ((ICON + ICON_GAP) / 2) * perUnit
-        t.arc.setAttribute('d', labelArc(radius, labelAngle, 13))
+        t.arc.setAttribute('d', labelArc(radius, labelAngle, 13 * this.type))
+        // The rim passes from the tool to whichever action the pointer reaches.
+        const reached = this.state.pinned
+          ? Math.max(0, ...t.actions.map((a) => clamp(a.on.value)))
+          : clamp(t.ring.value)
         t.label.style.opacity = smooth((reveal - 0.45) / 0.5).toFixed(3)
-        this.rim(d, radius, mid, on * shown * (1 - clamp(t.ring.value)), turn)
+        this.rim(d, radius, mid, on * shown * (1 - reached), turn)
       }
       this.drawActions(t, i, turn)
     })
@@ -400,6 +424,7 @@ export class DialEngine {
   private drawActions(t: ToolWedge, index: number, turn: number) {
     const count = t.actions.length
     const centre = restCentre(index, this.tools.length)
+    const span = actionSpan(count)
     t.actions.forEach((a, j) => {
       // The ring unfolds from the action under the pointer.
       const lag = Math.abs(j - t.hot) * 0.22
@@ -407,16 +432,16 @@ export class DialEngine {
       const visible = p > 0.004
       a.group.style.display = a.lit.style.display = visible ? '' : 'none'
       if (!visible) return
-      const start = centre + (j - count / 2) * ACTION_SPAN
+      const start = centre + (j - count / 2) * span
       const inner = lerp(ACTION_INNER - 26, ACTION_INNER, p)
       const outer = lerp(ACTION_INNER - 14, ACTION_OUTER, p)
-      const mid = start + ACTION_SPAN / 2
-      const d = wedgePath(start, start + ACTION_SPAN, inner, outer, 6, 14)
+      const mid = start + span / 2
+      const d = wedgePath(start, start + span, inner, outer, 6, 14)
       const on = clamp(a.on.value)
       const fade = smooth(p * 1.2)
       a.base.setAttribute('d', d)
       a.group.style.opacity = fade.toFixed(3)
-      a.arc.setAttribute('d', labelArc((inner + outer) / 2, mid, 11.5))
+      a.arc.setAttribute('d', labelArc((inner + outer) / 2, mid, 11.5 * this.type))
       a.lit.style.opacity = (on * fade).toFixed(3)
       if (on > 0.004) {
         a.litPath.setAttribute('d', d)
@@ -431,7 +456,7 @@ export class DialEngine {
     const [x, y] = polar(radius, angle)
     const path = new Path2D(d)
     const gradient = this.glow.createConicGradient((turn * Math.PI) / 180, x, y)
-    for (const [stop, colour] of RIM) gradient.addColorStop(stop, colour)
+    for (const [stop, colour] of this.colours) gradient.addColorStop(stop, colour)
     for (const [ctx, width, alpha] of [
       [this.glow, 13, 1],
       [this.line, 1.9, 1],
@@ -466,7 +491,7 @@ export class DialEngine {
         let radius = lerp(outers[before], outers[after], along)
         tools.forEach((other, o) => {
           if (other.ring.value < 0.004 || !other.actions.length) return
-          const half = (other.actions.length * ACTION_SPAN) / 2
+          const half = (other.actions.length * actionSpan(other.actions.length)) / 2
           const off = Math.abs(angleDelta(angle, restCentre(o, n)))
           const lift = smooth((half + 9 - off) / 9) * other.ring.value
           radius = Math.max(radius, lerp(radius, ACTION_OUTER, lift))

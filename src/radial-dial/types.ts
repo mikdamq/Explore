@@ -19,6 +19,20 @@ export interface DialTool {
   icon: ReactNode
   readout: Readout
   actions?: DialAction[]
+  /** Read by screen readers in place of the label and readout. */
+  description?: string
+}
+
+export interface DialMark {
+  action?: string
+  /** Any CSS colour, including a variable. */
+  colour: string
+}
+
+export interface DialTrigger {
+  label: string
+  detail?: string
+  icon?: ReactNode
 }
 
 export interface DialSelection {

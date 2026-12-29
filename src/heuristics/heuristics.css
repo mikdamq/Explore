@@ -1,0 +1,141 @@
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  src: url('@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2') format('woff2');
+  font-weight: 200 800;
+}
+
+:root {
+  --page: #dd0f1c;
+  --lift: #ec2531;
+  --ink: #fff;
+  --soft: #ffe3e2;
+  --other: #0b0b0c;
+  --button: #0b0b0c;
+  --severity-0: #b00a15;
+  --severity-1: #8c0710;
+  --severity-2: #65050b;
+  --severity-3: #3d0307;
+  --severity-4: #120102;
+}
+:root[data-skin='black'] {
+  --page: #0a0a0b;
+  --lift: #17171a;
+  --ink: #fff;
+  --soft: #b9b5b6;
+  --other: #e5131f;
+  --button: #d30f1b;
+  --severity-0: #33262a;
+  --severity-1: #571319;
+  --severity-2: #85101a;
+  --severity-3: #b30f1b;
+  --severity-4: #ea1523;
+}
+
+/* Skin for the dial. Extra specificity, because the component sets defaults on .rd itself. */
+.dial .rd {
+  --rd-text: #fff;
+  --rd-muted: var(--soft);
+  --rd-wedge: #c40c18;
+  --rd-disc: #fff;
+  --rd-disc-text: #0b0b0c;
+  --rd-disc-muted: #6a5557;
+  --rd-ink-a: #050505;
+  --rd-ink-b: #1b1315;
+  --rd-tick: #fff;
+  --rd-tick-hot: #fff;
+  --rd-rim: #fff;
+  --rd-shadow: rgb(70 0 6 / 0.4);
+  --rd-cursor: #fff;
+  --rd-shell: linear-gradient(#1d1819, #070606);
+  --rd-iris: conic-gradient(#ff1526, #ff8f8b, #fff, #ff3a42, #5c0008, #14090a, #ff1526, #ffb3af, #ff1526);
+}
+:root[data-skin='black'] .dial .rd {
+  --rd-wedge: #212124;
+  --rd-disc: #131315;
+  --rd-disc-text: #fff;
+  --rd-disc-muted: #b9b5b6;
+  --rd-ink-a: #a30a15;
+  --rd-ink-b: #e2121f;
+  --rd-tick: #d8d2d3;
+  --rd-tick-hot: #ff3b47;
+  --rd-rim: #323035;
+  --rd-shadow: rgb(0 0 0 / 0.6);
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  color: var(--ink);
+  background: radial-gradient(70vmax 70vmax at 50% 40%, var(--lift), transparent) fixed var(--page);
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+main {
+  min-height: 100svh;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  padding: 16px 0 24px;
+  overflow: clip;
+}
+.dial { width: 100%; }
+.dial .rd-stage { width: min(100%, 600px, 62svh); min-width: min(100%, 340px); }
+.text { width: min(100%, 520px); min-height: 252px; padding: 8px 24px 0; text-align: center; }
+
+h1, h2 { margin: 0; font-weight: 700; line-height: 1.1; letter-spacing: -0.03em; text-wrap: balance; }
+h1 { font-size: clamp(30px, 4.4vw, 48px); }
+h2 { font-size: clamp(25px, 3.2vw, 38px); }
+p { margin: 12px 0 0; font-size: 16.5px; line-height: 1.5; color: var(--soft); text-wrap: pretty; }
+.check { color: var(--ink); font-weight: 600; }
+.severity { font-size: 15px; }
+.severity b { color: var(--ink); }
+.heuristic { animation: arrive 0.35s cubic-bezier(0.2, 0.8, 0.3, 1); }
+@keyframes arrive { from { opacity: 0; transform: translateY(8px); } }
+
+ol { margin: 14px 0 0; padding: 0; list-style: none; font-size: 16px; line-height: 1.35; }
+li { padding: 4px 0; }
+li b { display: inline-block; min-width: 1.3em; font-size: 18px; }
+.more { margin-top: 4px; font-size: 15px; }
+.buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 18px; }
+.buttons button {
+  min-height: 46px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 23px;
+  background: var(--button);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.buttons .quiet { background: none; box-shadow: inset 0 0 0 1.5px currentColor; }
+button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+/* The switch is a swatch of the skin it leads to. */
+.skin {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--other) 52%, transparent 56%);
+  cursor: pointer;
+}
+
+@media (max-width: 600px) {
+  main { padding-bottom: 12px; }
+  h2 { font-size: 23px; }
+  p { margin-top: 9px; font-size: 15.5px; line-height: 1.42; }
+}
+@media (min-width: 960px) {
+  main { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: center; gap: 24px; max-width: 1240px; margin: auto; padding: 24px 40px; }
+  .dial { order: 2; }
+  .dial .rd-stage { width: min(100%, 640px, 88svh); }
+  .text { min-height: 300px; padding: 0; text-align: start; align-content: center; }
+  .buttons { justify-content: start; }
+  p { font-size: 18px; }
+}
+@media (prefers-reduced-motion: reduce) { .heuristic { animation: none; } }

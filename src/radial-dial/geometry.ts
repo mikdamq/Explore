@@ -4,7 +4,8 @@ export const STAGE = 600
 export const DISC_RADIUS = 91
 export const ACTION_INNER = 206
 export const ACTION_OUTER = 252
-export const ACTION_SPAN = 30
+/** Up to three actions get a comfortable width each; more share the same arc. */
+export const actionSpan = (count: number) => Math.min(30, 90 / Math.max(count, 1))
 
 const DEAD_ZONE = 84
 const ACTIONS_OPEN_AT = 204
@@ -66,7 +67,9 @@ export function layout(count: number, active: number | null): Layout {
   }
   const raw = Array.from({ length: count }, (_, i) => sample(WIDTH, distance(i)))
   const total = raw.reduce((a, b) => a + b, 0)
-  const widths = raw.map((w) => (w * 360) / total)
+  // Past eight tools a full swell would push wedges out from under the pointer, so ease it off.
+  const even = clamp((count - 8) * 0.1, 0, 0.6)
+  const widths = raw.map((w) => lerp((w * 360) / total, 360 / count, even))
 
   const edges: number[] = Array(count)
   let angle = restCentre(active, count) - widths[active] / 2
@@ -140,16 +143,26 @@ export interface Hit {
   action: number | null
 }
 
-/** Direction picks a tool; distance reaches its actions. `prev` adds hysteresis at the borders. */
-export function hitTest(x: number, y: number, actionCounts: number[], prev: Hit): Hit {
+/**
+ * Direction picks a tool; distance reaches its actions. `prev` adds hysteresis at the borders.
+ * `pinned` means the previous tool's actions are already on show.
+ */
+export function hitTest(
+  x: number,
+  y: number,
+  actionCounts: number[],
+  prev: Hit,
+  pinned = false,
+): Hit {
   const count = actionCounts.length
   const r = Math.hypot(x, y)
   if (r < DEAD_ZONE || r > REACH) return { tool: null, action: null }
   const angle = toAngle(x, y)
 
   let tool: number | null = null
-  if (prev.tool !== null && prev.action !== null && r > ACTIONS_CLOSE_AT) {
-    const half = (actionCounts[prev.tool] * ACTION_SPAN) / 2
+  const inRing = prev.action !== null ? r > ACTIONS_CLOSE_AT : pinned && r > ACTIONS_OPEN_AT
+  if (prev.tool !== null && inRing) {
+    const half = (actionCounts[prev.tool] * actionSpan(actionCounts[prev.tool])) / 2
     if (Math.abs(angleDelta(angle, restCentre(prev.tool, count))) < half + 12) tool = prev.tool
   }
   if (tool === null) {
@@ -164,6 +177,6 @@ export function hitTest(x: number, y: number, actionCounts: number[], prev: Hit)
   const n = actionCounts[tool]
   const threshold = prev.tool === tool && prev.action !== null ? ACTIONS_CLOSE_AT : ACTIONS_OPEN_AT
   if (!n || r < threshold) return { tool, action: null }
-  const offset = angleDelta(angle, restCentre(tool, count)) / ACTION_SPAN + n / 2
+  const offset = angleDelta(angle, restCentre(tool, count)) / actionSpan(n) + n / 2
   return { tool, action: clamp(Math.floor(offset), 0, n - 1) }
 }
