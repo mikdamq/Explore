@@ -1,0 +1,254 @@
+.rd {
+  --rd-text: light-dark(#0e1018, #f3f4f8);
+  --rd-muted: light-dark(#565b6b, #9ea3b5);
+  --rd-wedge: light-dark(#dadbe6, #262933);
+  --rd-disc: light-dark(#fafafc, #171920);
+  --rd-ink-a: light-dark(#0b0c12, #030306);
+  --rd-ink-b: light-dark(#1c1f29, #0b0c11);
+  --rd-tick: light-dark(#2a2e3a, #c9cddb);
+  --rd-tick-hot: light-dark(#1672a8, #5cc8ff);
+  --rd-rim: light-dark(#ffffff, #2d303b);
+  --rd-shadow: light-dark(rgb(30 34 60 / 0.16), rgb(0 0 0 / 0.55));
+  --rd-iris: conic-gradient(
+    from var(--rd-spin, 0deg),
+    #ff6a13, #ffb22e, #fff0d6, #38bdf8, #2f5bff, #0b0c12, #38bdf8, #ffb22e, #ff6a13
+  );
+
+  display: grid;
+  justify-items: center;
+  width: 100%;
+  color: var(--rd-text);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.rd-stage {
+  position: relative;
+  width: min(100%, 600px, 74svh);
+  aspect-ratio: 1;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.rd[data-open] .rd-stage { touch-action: none; }
+
+.rd-scaler {
+  position: absolute;
+  width: 600px;
+  height: 600px;
+  transform: scale(var(--rd-scale, 1));
+  transform-origin: 0 0;
+}
+.rd-body { position: absolute; inset: 0; }
+.rd-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.rd-glow { filter: blur(5px); }
+/* The canvas reads its two tick colours from these properties. */
+.rd-line { color: var(--rd-tick); outline: 0 solid var(--rd-tick-hot); }
+
+.rd-wedge { stroke: none; }
+.rd-layer:not(.rd-lit) .rd-wedge { fill: var(--rd-wedge); }
+.rd-ink-inner { stop-color: var(--rd-ink-a); }
+.rd-ink-outer { stop-color: var(--rd-ink-b); }
+.rd-arc { fill: none; }
+.rd-icon {
+  fill: none;
+  stroke: var(--rd-text);
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.rd-lit .rd-icon { stroke: #fff; }
+.rd-layer text { fill: var(--rd-text); text-anchor: middle; font-weight: 600; }
+.rd-lit text { fill: #fff; }
+.rd-tool-label { font-size: 18px; }
+.rd-action-label { font-size: 15.5px; }
+
+.rd-core {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: 276px;
+  height: 72px;
+  padding: 0;
+  border: 0;
+  border-radius: 91px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  touch-action: none;
+  outline: none;
+  box-shadow:
+    0 0 0 3px var(--rd-rim),
+    0 0 0 4px rgb(20 24 50 / 0.07),
+    0 6px 22px var(--rd-shadow);
+}
+.rd:not([data-pointer]) .rd-core:focus-visible::after {
+  content: '';
+  position: absolute;
+  inset: -9px;
+  border-radius: 100px;
+  border: 2px solid var(--rd-tick-hot);
+}
+.rd-clip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  background: var(--rd-disc);
+}
+.rd-shell { position: absolute; inset: 0; background: linear-gradient(#1a1d27, #0c0d13); }
+
+.rd-pill {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 276px;
+  height: 72px;
+  margin: -36px 0 0 -138px;
+  padding: 0 14px 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: #fff;
+  font-size: 19px;
+  font-weight: 600;
+}
+.rd-orb {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  isolation: isolate;
+}
+.rd-orb::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  border-radius: 50%;
+  background: var(--rd-iris);
+  filter: blur(2.5px);
+  animation: rd-spin 9s linear infinite;
+}
+.rd-orb::after {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  z-index: -1;
+  border-radius: 50%;
+  background: #0d0e14;
+  box-shadow: 0 0 5px 2px #0d0e14;
+}
+.rd-orb svg {
+  width: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.rd-name { flex: 1; text-align: start; white-space: nowrap; }
+.rd-name small { margin-inline-start: 7px; font-size: 15px; font-weight: 500; color: #a9aec0; }
+.rd-pill kbd {
+  padding: 7px 12px;
+  border-radius: 20px;
+  background: #2a2d38;
+  color: #c9cddb;
+  font-family: inherit;
+  font-size: 12.5px;
+  line-height: 1;
+}
+
+.rd-readouts { position: absolute; inset: 0; opacity: 0; }
+.rd-readouts > span {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 182px;
+  height: 182px;
+  margin: -91px;
+  /* The hub of the wheel sits below the disc, so text rolls in along an arc. */
+  transform-origin: 50% 265px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.rd-readouts b { font-weight: 650; line-height: 1; letter-spacing: -0.035em; }
+.rd-readouts i { margin-top: 5px; font-size: 13.5px; font-weight: 500; font-style: normal; line-height: 1.2; color: var(--rd-muted); }
+[data-size='large'] b { font-size: 48px; }
+[data-size='medium'] b { font-size: 34px; }
+[data-size='prompt'] b { font-size: 24px; letter-spacing: -0.02em; }
+
+.rd-ripple {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  border-radius: 200px;
+  border: 1.5px solid light-dark(#a8cdf0, #4d79a8);
+  pointer-events: none;
+}
+
+.rd-cursor {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 24px;
+  height: 24px;
+  margin: -12px;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+.rd-cursor::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--rd-iris);
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+  mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+  animation: rd-spin 5s linear infinite;
+}
+/* The ring stands in for the mouse pointer so it never hides the label being chosen. */
+@media (hover: hover) and (pointer: fine) {
+  .rd[data-open] .rd-stage, .rd[data-open] .rd-core { cursor: none; }
+  .rd[data-open] .rd-cursor { visibility: visible; }
+}
+
+.rd-menu {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  outline: none;
+}
+.rd-hint {
+  margin: 4px 16px 0;
+  min-height: 3em;
+  max-width: 34em;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--rd-muted);
+}
+
+@keyframes rd-spin { to { rotate: 360deg; } }
+@media (prefers-reduced-motion: reduce) {
+  .rd-orb::before, .rd-cursor::before { animation: none; }
+}
+@media (hover: none) { .rd-pill kbd { display: none; } }
