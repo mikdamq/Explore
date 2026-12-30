@@ -37,6 +37,18 @@ export interface RadialDialProps {
   onHighlight?: (highlight: DialSelection | null) => void
 }
 
+interface Press {
+  id: number
+  /** Whether this press is the one that opened the dial. */
+  opening: boolean
+  /** The tool already highlighted when the press began. */
+  seen: number | null
+  /** What the press landed on. */
+  hit: Hit
+  x: number
+  y: number
+}
+
 interface Slot extends Readout {
   slot: number
 }
@@ -90,9 +102,7 @@ export function RadialDial({
   const cursor = useRef<HTMLDivElement>(null)
   const ripple = useRef<HTMLSpanElement>(null)
   const engine = useRef<DialEngine>(null)
-  const press = useRef<{ id: number; opening: boolean; seen: number | null; x: number; y: number } | null>(
-    null,
-  )
+  const press = useRef<Press | null>(null)
   /** While set, the pointer must travel from here before it counts. */
   const anchor = useRef<{ x: number; y: number } | null>(null)
 
@@ -221,7 +231,7 @@ export function RadialDial({
     if (open || e.button !== 0) return
     e.preventDefault()
     const at = engine.current!.locate(e.clientX, e.clientY)
-    press.current = { id: e.pointerId, opening: true, seen: null, ...at }
+    press.current = { id: e.pointerId, opening: true, seen: null, hit: NOTHING, ...at }
     anchor.current = at
     // Touch would otherwise keep sending events to the pill as it changes shape.
     root.current!.setPointerCapture(e.pointerId)
@@ -236,9 +246,9 @@ export function RadialDial({
     el.style.transform = `translate(${at.x}px,${at.y}px)`
   }
 
-  // Pointer input is read from the window while open, so a drag can run past the dial.
+  // Pointer input is read from the window, so a drag can run past the dial. The listeners stay
+  // attached while closed, because a quick tap can end before the opening has rendered.
   useEffect(() => {
-    if (!open) return
     const counts = tools.map((t) => t.actions?.length ?? 0)
     const read = (at: { x: number; y: number }) => hitTest(at.x, at.y, counts, live.current, keepOpen)
 
@@ -256,32 +266,32 @@ export function RadialDial({
       if (keepOpen && from && !from.opening && from.seen !== hit.tool && !travelled(from, at))
         hit.action = null
       dispatch({ type: 'highlight', hit })
-      return { hit }
+      return hit
     }
     const move = (e: PointerEvent) => {
       const from = press.current
-      if (from && from.id !== e.pointerId) return
+      if (from ? from.id !== e.pointerId : !live.current.open) return
       // Wedges slide once touched. Until the press becomes a drag, stay with the one it landed on.
       if (from && !from.opening && !travelled(from, engine.current!.locate(e.clientX, e.clientY)))
         return
       track(e)
     }
     const down = (e: PointerEvent) => {
-      if (e.button !== 0 || press.current) return
+      if (e.button !== 0 || press.current || !live.current.open) return
       const at = engine.current!.locate(e.clientX, e.clientY)
       if (Math.hypot(at.x, at.y) > 340) return hide()
       anchor.current = null
-      press.current = { id: e.pointerId, opening: false, seen: live.current.tool, ...at }
-      track(e)
+      press.current = { id: e.pointerId, opening: false, seen: live.current.tool, hit: NOTHING, ...at }
+      press.current.hit = track(e) ?? NOTHING
     }
     const up = (e: PointerEvent) => {
       const current = press.current
       if (current?.id !== e.pointerId) return
       const at = engine.current!.locate(e.clientX, e.clientY)
       const tapped = !current.opening && !travelled(current, at)
-      const hit = tapped ? live.current : track(e)?.hit
+      const hit = tapped ? current.hit : track(e)
       press.current = null
-      if (hit && hit.tool !== null) choose({ tool: hit.tool, action: hit.action })
+      if (hit && hit.tool !== null) choose(hit)
       else if (!current.opening) hide()
     }
     const cancel = () => {
@@ -297,7 +307,7 @@ export function RadialDial({
       removeEventListener('pointerup', up)
       removeEventListener('pointercancel', cancel)
     }
-  }, [open, tools, keepOpen, onSelect])
+  }, [tools, keepOpen, onSelect])
 
   useEffect(() => {
     if (!spaceShortcut || open) return

@@ -57,3 +57,7 @@ Copy `src/radial-dial` into a project to use it. React is its only dependency. C
 - `RadialDial.tsx`: state, input and accessibility.
 
 With reduced motion on, shapes change instantly and only fades remain.
+
+## WordPress
+
+`npm run build` also writes `dist/heuristics-elementor.html`, a snippet for an Elementor HTML widget. It holds the heuristics page on Preact in an iframe, so theme styles cannot affect it, plus plain text for search engines.
