@@ -2,7 +2,7 @@ import { exec } from 'node:child_process'
 import { promisify } from 'node:util'
 
 const build = (mode) => promisify(exec)(`npx vite build --mode ${mode}`)
-const pages = ['heuristics', 'mirror', 'diamond', 'laws', 'journey', 'puck']
+const pages = ['heuristics', 'mirror', 'diamond', 'laws', 'journey', 'puck', 'knob']
 
 // The first build empties dist, so it runs alone. The rest go three at a time.
 await build('production')

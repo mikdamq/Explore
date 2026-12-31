@@ -28,6 +28,8 @@ const journey = readFileSync('src/journey/steps.ts', 'utf8')
 const game = readFileSync('src/puck/game.ts', 'utf8')
 const notes = pick(game, 'note', 4)
 
+const knob = readFileSync('src/knob/game.ts', 'utf8')
+
 const pieces = [
   {
     file: 'heuristics',
@@ -79,6 +81,14 @@ ${list(pick(journey, 'name', 4), pick(journey, 'fix', 4), 6)}`,
     text: `<h1>Learn to prioritise with one puck</h1>
 <p>A short game about impact and effort. Flick each idea to where it belongs.</p>
 ${list(pick(game, 'verdict', 4).slice(2), pick(game, 'lesson', 4).slice(2).map((l, i) => `${notes[i + 2]}. ${l}`), 4)}`,
+  },
+  {
+    file: 'knob',
+    title: 'Contrast Knob',
+    background: '#ff2d33',
+    text: `<h1>How good is your eye for contrast?</h1>
+<p>A short game about colour contrast and accessibility. Turn the knob until the text looks readable, then see the real ratio.</p>
+${list(pick(knob, 'title', 4).map((t) => t.replace(/\.$/, '')), pick(knob, 'lesson', 4), 6)}`,
   },
 ]
 

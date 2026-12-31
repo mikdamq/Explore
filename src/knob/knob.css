@@ -1,0 +1,139 @@
+/* Red: a black knob. The face is always one flat colour, so the contrast is real. */
+.ck {
+  --words: #0a0a0b;
+  --body: linear-gradient(#2a2325, #070606);
+  --teeth: rgb(255 255 255 / 0.2);
+  --label: #fff;
+  --rim: #fff;
+  --notch: #fff;
+  --cast: rgb(90 0 6 / 0.4);
+  --streak: #fff;
+  --iris: conic-gradient(#fff, #ffb3af, #ff7a78, #fff, #ff9d99, #ff6a6a, #fff);
+
+  display: grid;
+  justify-items: center;
+  width: 100%;
+  color: var(--words);
+  -webkit-tap-highlight-color: transparent;
+}
+/* Black: a red knob. */
+:root[data-skin='black'] .ck {
+  --words: #fff;
+  --body: linear-gradient(#ff5055, #f5242a);
+  --teeth: rgb(10 10 11 / 0.32);
+  --label: #0a0a0b;
+  --rim: #ff8589;
+  --notch: #0a0a0b;
+  --cast: rgb(0 0 0 / 0.6);
+  --streak: #ff2d33;
+  --iris: conic-gradient(#ff2d33, #ff8f8b, #fff, #ff2d33, #5c0008, #ff2d33, #ffb3af, #ff2d33);
+}
+
+.ck-stage { position: relative; width: min(100%, 980px, 122svh); user-select: none; -webkit-user-select: none; }
+.ck-scaler { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform: scale(var(--scale, 1)); }
+.ck-art { position: absolute; translate: -50% -50%; overflow: visible; pointer-events: none; }
+.ck-ring { opacity: var(--open, 0); }
+.ck-tick { stroke: var(--words); stroke-width: 2; stroke-linecap: round; opacity: 0.32; transition: opacity 0.15s; }
+.ck-tick[data-lit] { opacity: 1; stroke-width: 3; }
+.ck-tick[data-now] { stroke-width: 6; }
+.ck-wave { fill: none; stroke: var(--streak); stroke-width: 4; }
+.ck-mark line { stroke: var(--words); stroke-width: 6; stroke-linecap: round; }
+.ck-mark text { fill: var(--words); font-size: 20px; font-weight: 800; }
+.ck-you line { stroke-width: 3; }
+.ck-you text { font-size: 17px; font-weight: 600; }
+.ck-mark { animation: ck-fade 0.3s; }
+
+.ck-knob {
+  position: absolute;
+  width: var(--w, 0);
+  height: var(--h, 0);
+  padding: 0;
+  border: 0;
+  border-radius: var(--corner, 60px);
+  background: none;
+  color: var(--label);
+  font: inherit;
+  cursor: pointer;
+  outline: none;
+  touch-action: manipulation;
+  transform: translate(-50%, -50%) scale(var(--press, 1));
+  -webkit-touch-callout: none;
+}
+.ck[data-aim] .ck-knob { cursor: grab; touch-action: none; }
+.ck[data-aim] .ck-knob:active { cursor: grabbing; }
+.ck-glow { position: absolute; inset: -10px; border-radius: inherit; background: var(--iris); filter: blur(13px); opacity: 0; transition: opacity 0.3s; }
+@media (hover: hover) { .ck-knob:hover .ck-glow { opacity: 0.9; } }
+.ck-body { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; background: var(--body); box-shadow: 0 0 0 3px var(--rim), 0 18px 38px var(--cast); }
+.ck-knob:focus-visible .ck-body { outline: 3px solid var(--words); outline-offset: 5px; }
+/* The ridged edge and its pointer turn; the face stays level. */
+.ck-grip {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  opacity: var(--open, 0);
+  transform: rotate(var(--angle, 0deg));
+  background: repeating-conic-gradient(var(--teeth) 0 2.5deg, transparent 2.5deg 7.5deg);
+}
+.ck-grip::after { content: ''; position: absolute; left: 50%; top: 4px; width: 8px; height: 17px; margin-left: -4px; border-radius: 4px; background: var(--notch); box-shadow: 0 0 0 4px #0a0a0b; }
+:root[data-skin='black'] .ck-grip::after { box-shadow: 0 0 0 4px #ff3a40; }
+
+.ck-face {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+  opacity: var(--open, 0);
+  color: #fff;
+  transition: background-color 0.3s;
+}
+.ck-face[data-light] { color: #0a0a0b; }
+.ck-sample { max-width: 9.6em; text-align: center; line-height: 1.32; letter-spacing: -0.01em; text-wrap: balance; color: var(--ink, transparent); animation: ck-in 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+.ck-result { display: grid; justify-items: center; animation: ck-in 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+.ck-number { min-height: 1em; font-size: 84px; font-weight: 800; line-height: 1; letter-spacing: -0.045em; font-variant-numeric: tabular-nums; color: var(--ink, transparent); }
+.ck-result i { margin-top: 6px; font-size: 18px; font-weight: 600; font-style: normal; animation: ck-fade 0.3s; }
+.ck-veil { position: absolute; inset: 0; background: #fff; pointer-events: none; }
+/* Sunlight around the knob. The layer on the face itself is flat. */
+.ck-stage::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 150%;
+  aspect-ratio: 1;
+  translate: -28% -72%;
+  background: radial-gradient(closest-side, #fff 0, #fff3d6 12%, rgb(255 236 190 / 0.4) 34%, transparent);
+  opacity: 0;
+  transition: opacity 0.7s;
+  pointer-events: none;
+}
+.ck[data-sun] .ck-stage::before { opacity: 0.85; }
+
+.ck-cover { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; white-space: nowrap; animation: ck-in 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+.ck-cover b { font-size: 38px; font-weight: 700; line-height: 1.12; letter-spacing: -0.025em; }
+.ck-cover i { margin-top: 5px; font-size: 16px; font-weight: 500; font-style: normal; }
+@keyframes ck-in { from { opacity: 0; transform: translateY(14px) scale(0.94); } }
+@keyframes ck-fade { from { opacity: 0; } }
+
+.ck-hint { position: relative; margin: 14px 16px 0; min-height: 3.2em; text-align: center; font-size: 20px; line-height: 1.5; font-weight: 700; text-wrap: balance; }
+.ck-hint span { display: block; font-size: 18px; font-weight: 500; }
+.ck-score { position: relative; display: flex; gap: 14px; height: 30px; margin-top: 14px; align-items: center; }
+.ck-score span { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--words); opacity: 0.55; transition: 0.3s cubic-bezier(0.3, 1.7, 0.5, 1); }
+.ck-score [data-now] { opacity: 1; scale: 1.5; }
+.ck-score [data-is] { opacity: 1; }
+.ck-score [data-is='right'] { background: var(--words); }
+.ck-score [data-is='wrong'] { height: 4px; border: 0; border-radius: 2px; background: var(--words); }
+
+@media (max-width: 700px) {
+  .ck { padding-top: 24px; }
+  .ck-stage { width: min(100%, 460px, 60svh); }
+  .ck-hint { min-height: 6em; font-size: 18px; }
+  .ck-hint span { font-size: 17px; }
+  .ck-number { font-size: 72px; }
+  .ck-cover b { font-size: 29px; }
+  .ck-cover i { font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { .ck-sample, .ck-result, .ck-cover, .ck-mark, .ck-result i { animation: none; } }
