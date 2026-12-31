@@ -23,6 +23,8 @@ const aims = pick(phases, 'aim', 4).map((aim, i) => `${aim} ${methods.slice(i * 
 
 const laws = readFileSync('src/laws/laws.ts', 'utf8')
 
+const journey = readFileSync('src/journey/steps.ts', 'utf8')
+
 const pieces = [
   {
     file: 'heuristics',
@@ -58,6 +60,14 @@ ${list(pick(phases, 'name', 4), aims, 4)}`,
     text: `<h1>Eight laws of UX in one button</h1>
 <p>One button that changes how it behaves to prove each law, and times you while it does.</p>
 ${list(pick(laws, 'name', 4), pick(laws, 'statement', 4), 8)}`,
+  },
+  {
+    file: 'journey',
+    title: 'Journey String',
+    background: '#ff2d33',
+    text: `<h1>A user journey map you can pull</h1>
+<p>Six steps of buying something online, tied to one string. A weight slides to the worst moment. How to fix each one:</p>
+${list(pick(journey, 'name', 4), pick(journey, 'fix', 4), 6)}`,
   },
 ]
 

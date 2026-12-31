@@ -6,7 +6,7 @@ import { viteSingleFile } from 'vite-plugin-singlefile'
 // The single-file plugin takes one entry at a time, hence one build mode per page.
 // A "-wordpress" suffix builds the same page on Preact, small enough to paste into a page builder.
 export default defineConfig(({ mode }) => {
-  const [, page, slim] = mode.match(/^(heuristics|mirror|diamond|laws)(-wordpress)?$/) ?? []
+  const [, page, slim] = mode.match(/^(heuristics|mirror|diamond|laws|journey)(-wordpress)?$/) ?? []
   return {
     plugins: [react(), viteSingleFile()],
     resolve: {

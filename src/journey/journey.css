@@ -1,0 +1,147 @@
+/* Red: a white string, black faces and a white weight. */
+.js {
+  --words: #0a0a0b;
+  --halo: #ff3d43;
+  --line: #fff;
+  --shine: #fff;
+  --head: #0a0a0b;
+  --head-rim: #fff;
+  --ink: #fff;
+  --head-on: #fff;
+  --ink-on: #0a0a0b;
+  --disc: #fff;
+  --disc-words: #0a0a0b;
+  --disc-soft: #5f4f51;
+  --cast: rgb(90 0 6 / 0.35);
+
+  display: grid;
+  justify-items: center;
+  width: 100%;
+  color: var(--words);
+  -webkit-tap-highlight-color: transparent;
+}
+/* Black: a red string and a red weight. */
+:root[data-skin='black'] .js {
+  --words: #fff;
+  --halo: #121214;
+  --line: #ff2d33;
+  --shine: #ff6d70;
+  --head: #1b1b1e;
+  --head-rim: #ff2d33;
+  --head-on: #fff;
+  --disc: #ff2d33;
+  --disc-soft: #0a0a0b;
+  --cast: rgb(0 0 0 / 0.6);
+}
+
+.js-stage { position: relative; width: min(100%, 980px, 118svh); user-select: none; -webkit-user-select: none; }
+.js-scaler { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform: scale(var(--scale, 1)); }
+.js-art { position: absolute; left: 0; top: 0; translate: -50% -50%; overflow: visible; pointer-events: none; }
+
+.js-line { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.js-core { stroke: var(--line); stroke-width: calc(6px * var(--thin, 1)); }
+.js-glow .js-line { opacity: 0.17; }
+.js-zero { stroke: var(--words); stroke-width: 9; stroke-dasharray: 1.4 13; opacity: 0.32; }
+.js-tether { stroke: var(--line); stroke-width: 2.5; }
+.js-post { fill: var(--line); }
+/* The page colour around the letters keeps them readable where the string passes behind. */
+.js-label { fill: var(--words); font-weight: 700; stroke: var(--halo); stroke-width: 6px; stroke-linejoin: round; paint-order: stroke; }
+
+.js-head { fill: var(--head); stroke: var(--head-rim); stroke-width: 3; transition: fill 0.18s; }
+.js-mouth, .js-brows { fill: none; stroke: var(--ink); stroke-width: 2.6; stroke-linecap: round; transition: stroke 0.18s; }
+.js-eyes circle { fill: var(--ink); transition: fill 0.18s; }
+.js-face[data-on] .js-head { fill: var(--head-on); }
+.js-face[data-on] :is(.js-mouth, .js-brows) { stroke: var(--ink-on); }
+.js-face[data-on] .js-eyes circle { fill: var(--ink-on); }
+
+.js-grip {
+  position: absolute;
+  width: 68px;
+  height: 68px;
+  margin: -34px;
+  border-radius: 50%;
+  outline: none;
+  cursor: grab;
+  touch-action: none;
+}
+.js-narrow .js-grip { width: 56px; height: 56px; margin: -28px; }
+.js-grip:active { cursor: grabbing; }
+.js-grip:focus-visible { outline: 3px solid var(--words); outline-offset: -2px; }
+.js:not([data-open]) .js-grip { pointer-events: none; }
+
+.js-weight {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  border-radius: 100px;
+  background: none;
+  color: var(--disc-words);
+  font: inherit;
+  cursor: pointer;
+  outline: none;
+  touch-action: manipulation;
+  box-shadow: 0 0 0 3px var(--head-rim), 0 12px 30px var(--cast);
+}
+.js-weight:focus-visible::after { content: ''; position: absolute; inset: -10px; border-radius: 100px; border: 3px solid var(--words); }
+.js-clip { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; background: var(--disc); }
+.js-shell { position: absolute; inset: 0; background: linear-gradient(#1d1819, #070606); }
+.js-pill {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 300px;
+  height: 72px;
+  margin: -36px 0 0 -150px;
+  padding: 0 16px 0 24px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: #fff;
+  font-size: 19px;
+}
+.js-pill svg { width: 30px; fill: none; stroke: #ff2d33; stroke-width: 2.4; stroke-linecap: round; }
+.js-pill circle { fill: #fff; stroke: none; }
+.js-pill b { flex: 1; text-align: start; font-weight: 600; white-space: nowrap; }
+.js-pill kbd { padding: 7px 12px; border-radius: 20px; background: rgb(255 255 255 / 0.13); font: 500 12.5px/1 'Plus Jakarta Sans', system-ui, sans-serif; }
+@media (hover: none) { .js-pill kbd { display: none; } }
+
+.js-words { position: absolute; inset: 0; opacity: 0; }
+.js-words > span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  white-space: nowrap;
+  animation: js-in 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.25);
+}
+.js-words b { font-size: 23px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; }
+.js-words i { font-size: 13px; font-style: normal; font-weight: 600; color: var(--disc-soft); }
+.js-narrow .js-words b { font-size: 17px; }
+.js-narrow .js-words i { font-size: 12px; }
+@keyframes js-in { from { opacity: 0; transform: translateY(16px); } }
+
+.js-hint { margin: 8px 16px 0; min-height: 3.2em; text-align: center; font-size: 18px; line-height: 1.5; font-weight: 700; text-wrap: balance; }
+.js-hint span { display: block; font-weight: 500; }
+.js-sound {
+  margin-top: 6px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 22px;
+  background: none;
+  color: inherit;
+  font: 600 15px 'Plus Jakarta Sans', system-ui, sans-serif;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  cursor: pointer;
+}
+.js-sound:focus-visible { outline: 3px solid var(--words); }
+
+@media (max-width: 700px) {
+  /* Keeps the balloon clear of the colour switch. */
+  .js { padding-top: 34px; }
+  .js-stage { width: min(100%, 460px, 62svh); }
+  .js-hint { min-height: 4.5em; }
+}
+@media (prefers-reduced-motion: reduce) { .js-words > span { animation: none; } }

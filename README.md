@@ -4,7 +4,7 @@ A radial command dial for React. A pill opens into a ring of tools: direction pi
 
 ```bash
 npm install
-npm run dev     # demo at /, other pieces at /heuristics.html, /mirror.html, /diamond.html and /laws.html
+npm run dev     # demo at /, other pieces at /heuristics.html, /mirror.html, /diamond.html, /laws.html and /journey.html
 npm test        # geometry and spring tests
 npm run build   # one self-contained HTML file per page in dist
 ```
@@ -65,6 +65,15 @@ Copy `src/radial-dial` into a project to use it. React is its only dependency. C
 - `engine.ts`: springs that split, move and fold the pieces.
 - `src/shared/poster.tsx`: the red and black page this and the Double Diamond stand on.
 
+## Journey String
+
+`src/journey` is a user journey map as one string. Pull a face up for delight or down for frustration. A weight slides to the worst step, and turns into a balloon once nothing is bad.
+
+- `steps.ts`: the steps, where they start and how to fix them. Edit this to tell another journey.
+- `string.ts`: the curve, the vibration and the rule for the worst step.
+- `engine.ts`: springs and drawing.
+- `sound.ts`: optional plucked notes, off by default.
+
 ## Controls
 
 | Input | Behaviour |
@@ -84,4 +93,4 @@ With reduced motion on, shapes change instantly and only fades remain.
 
 ## WordPress
 
-`npm run build` also writes `dist/heuristics-elementor.html`, `dist/mirror-elementor.html`, `dist/diamond-elementor.html` and `dist/laws-elementor.html`, snippets for an Elementor HTML widget. Each holds its page on Preact in an iframe, so theme styles cannot affect it, plus plain text for search engines.
+`npm run build` also writes `dist/heuristics-elementor.html`, `dist/mirror-elementor.html`, `dist/diamond-elementor.html`, `dist/laws-elementor.html` and `dist/journey-elementor.html`, snippets for an Elementor HTML widget. Each holds its page on Preact in an iframe, so theme styles cannot affect it, plus plain text for search engines.
