@@ -17,6 +17,10 @@ const names = pick(keepers, 'name', 6)
 const whys = pick(keepers, 'why', 6)
 const every = (all, offset) => all.filter((_, i) => i % 2 === offset)
 
+const phases = readFileSync('src/diamond/phases.ts', 'utf8')
+const methods = [...phases.matchAll(/^      m\('(.*)', '(.*)'\),$/gm)].map((m) => m[1])
+const aims = pick(phases, 'aim', 4).map((aim, i) => `${aim} ${methods.slice(i * 5, i * 5 + 5).join(', ')}.`)
+
 const pieces = [
   {
     file: 'heuristics',
@@ -36,6 +40,14 @@ ${list(every(names, 0), every(whys, 0), 5)}
 <div lang="ar" dir="rtl">
 ${list(every(names, 1), every(whys, 1), 5)}
 </div>`,
+  },
+  {
+    file: 'diamond',
+    title: 'Double Diamond',
+    background: '#ff2d33',
+    text: `<h1>The Double Diamond design process</h1>
+<p>The Design Council's four phases as one interactive component. Pick a method for each phase.</p>
+${list(pick(phases, 'name', 4), aims, 4)}`,
   },
 ]
 

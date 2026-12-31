@@ -4,7 +4,7 @@ A radial command dial for React. A pill opens into a ring of tools: direction pi
 
 ```bash
 npm install
-npm run dev     # demo at /, other pieces at /heuristics.html and /mirror.html
+npm run dev     # demo at /, other pieces at /heuristics.html, /mirror.html and /diamond.html
 npm test        # geometry and spring tests
 npm run build   # one self-contained HTML file per page in dist
 ```
@@ -49,6 +49,14 @@ Copy `src/radial-dial` into a project to use it. React is its only dependency. C
 - `keepers.tsx`: the five parts that refuse, with their explanations in both languages.
 - `engine.ts`: the seam, the turning slats and the refusals.
 
+## Double Diamond
+
+`src/diamond` is the design process as one component. A pill unfolds into two diamonds around a disc. Left and right travel through the phases, pulling away from the middle opens a diamond wider, and one method per phase lights a path.
+
+- `phases.ts`: the four phases and their methods. Edit this to change the content; each phase needs five methods.
+- `geometry.ts`: layout, slat borders and hit testing, for the wide and the phone layout.
+- `engine.ts`: springs and drawing.
+
 ## Controls
 
 | Input | Behaviour |
@@ -68,4 +76,4 @@ With reduced motion on, shapes change instantly and only fades remain.
 
 ## WordPress
 
-`npm run build` also writes `dist/heuristics-elementor.html` and `dist/mirror-elementor.html`, snippets for an Elementor HTML widget. Each holds its page on Preact in an iframe, so theme styles cannot affect it, plus plain text for search engines.
+`npm run build` also writes `dist/heuristics-elementor.html`, `dist/mirror-elementor.html` and `dist/diamond-elementor.html`, snippets for an Elementor HTML widget. Each holds its page on Preact in an iframe, so theme styles cannot affect it, plus plain text for search engines.

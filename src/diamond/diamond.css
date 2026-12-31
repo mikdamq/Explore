@@ -1,0 +1,101 @@
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  src: url('@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2') format('woff2');
+  font-weight: 200 800;
+}
+
+:root { --page: #ff2d33; --lift: #ff444a; --other: #0a0a0b; }
+:root[data-skin='black'] { --page: #0a0a0b; --lift: #18181b; --other: #ff2d33; }
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--page);
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+/* The light behind the object, on its own layer so it is painted once. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(70vmax 60vmax at 50% 45%, var(--lift), transparent);
+  will-change: transform;
+}
+main { min-height: 100svh; display: grid; align-items: center; overflow: clip; }
+.skin {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--other) 52%, transparent 56%);
+  cursor: pointer;
+}
+.skin:focus-visible { outline: 2px solid var(--other); }
+
+/* Red: dark red slats, a black slat under the pointer, and a white path for what you picked. */
+.rd.dd {
+  --rd-text: #0a0a0b;
+  --rd-muted: #0a0a0b;
+  --rd-disc: #fff;
+  --rd-disc-text: #0a0a0b;
+  --rd-disc-muted: #645355;
+  --rd-tick: #0a0a0b;
+  --rd-tick-hot: #fff;
+  --rd-rim: #fff;
+  --rd-shadow: rgb(90 0 6 / 0.35);
+  --rd-cursor: #fff;
+  --rd-shell: linear-gradient(#1d1819, #070606);
+  --rd-iris: conic-gradient(#ff2d33, #ff8f8b, #fff, #ff2d33, #5c0008, #14090a, #ff2d33, #ffb3af, #ff2d33);
+  --dd-slat: #c5121a;
+  --dd-slat-text: #fff;
+  --dd-lit: #0a0a0b;
+  --dd-lit-text: #fff;
+  --dd-pick: #fff;
+  --dd-pick-text: #0a0a0b;
+}
+/* Black: charcoal slats, a white slat under the pointer, and a red path. */
+:root[data-skin='black'] .rd.dd {
+  --rd-text: #fff;
+  --rd-muted: #c4bfc0;
+  --rd-disc: #141416;
+  --rd-disc-text: #fff;
+  --rd-disc-muted: #bcb6b7;
+  --rd-tick: #d8d2d3;
+  --rd-tick-hot: #ff2d33;
+  --rd-rim: #343338;
+  --rd-shadow: rgb(0 0 0 / 0.6);
+  --dd-slat: #232327;
+  --dd-lit: #fff;
+  --dd-lit-text: #0a0a0b;
+  --dd-pick: #ff2d33;
+  --rd-cursor: #ff2d33;
+}
+
+.dd .rd-stage { width: min(100%, 980px, 132svh); }
+.dd.dd-narrow .rd-stage { width: min(100% - 16px, 460px, 62svh); }
+.dd .rd-glow { filter: none; }
+
+.dd-slat path { fill: var(--dd-slat); transition: fill 0.25s; }
+.dd-slat text { fill: var(--dd-slat-text); font-weight: 600; transition: fill 0.25s; }
+.dd-picked path { fill: var(--dd-pick); }
+.dd-picked text { fill: var(--dd-pick-text); }
+.rd-lit .dd-slat path { fill: var(--dd-lit); }
+.rd-lit .dd-slat text { fill: var(--dd-lit-text); font-weight: 700; }
+.dd-name { font-weight: 700; }
+.dd-hub circle { fill: var(--rd-disc); stroke: var(--rd-rim); stroke-width: 1.5; }
+.dd-hub path { fill: none; stroke: var(--rd-disc-text); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+.dd .rd-core { width: 316px; }
+.dd .rd-pill { width: 316px; margin-left: -158px; }
+.dd .rd-readouts > span { width: 160px; height: 160px; margin: -80px; transform-origin: 50% 240px; }
+.dd .rd-readouts b { font-size: 26px; }
+.dd .rd-readouts i { font-size: 13.5px; }
+.dd.dd-narrow .rd-readouts > span { width: 82px; height: 82px; margin: -41px; transform-origin: 50% 130px; }
+.dd.dd-narrow .rd-readouts b { font-size: 15.5px; letter-spacing: -0.02em; text-align: center; }
+.dd.dd-narrow .rd-readouts i { display: none; }
+.dd .rd-hint { margin-top: 10px; font-size: 18px; font-weight: 600; text-wrap: balance; }
