@@ -37,6 +37,11 @@ it('tells the truth in the lessons', () => {
   expect(ratioAt(red, 1).toFixed(1)).toBe('5.7')
 })
 
+it('only uses the goal of 3 for large text', () => {
+  // The stage grows to 980 / 900 at most.
+  for (const r of rounds) expect(r.size * (980 / 900) >= (r.ends ? 18.66 : 24)).toBe(r.goal === 3)
+})
+
 it('never rounds a miss up to a pass', () => {
   expect(say(4.49, 4.5)).toBe('4.4')
   expect(say(4.5, 4.5)).toBe('4.5')

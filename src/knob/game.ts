@@ -9,6 +9,7 @@ const TOP = 18
 
 export interface Round {
   sample: string
+  /** From 24, or 18.7 in bold, text counts as large and passes at 3. */
   size: number
   title: string
   ask: string
@@ -80,7 +81,7 @@ export const rounds: Round[] = [
   },
   {
     sample: 'Add to basket',
-    size: 23,
+    size: 17,
     title: 'A strong red.',
     ask: 'Which text reads best? Left is white, right is black.',
     lesson: 'White gets 3.7 on this red. Black gets 5.7.',
