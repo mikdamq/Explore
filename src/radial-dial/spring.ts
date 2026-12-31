@@ -12,6 +12,8 @@ export class Spring {
   constructor(
     initial: number,
     private config: SpringConfig,
+    /** How close counts as arrived. Raise it for values in pixels or degrees. */
+    private precision = 0.0008,
   ) {
     this.value = this.target = initial
   }
@@ -35,7 +37,10 @@ export class Spring {
       this.velocity += (force - this.velocity * this.config.damping) * h
       this.value += this.velocity * h
     }
-    if (Math.abs(this.target - this.value) < 0.0008 && Math.abs(this.velocity) < 0.008) {
+    if (
+      Math.abs(this.target - this.value) < this.precision &&
+      Math.abs(this.velocity) < this.precision * 10
+    ) {
       this.snap()
       return false
     }

@@ -3,10 +3,10 @@ import { defineConfig } from 'vite'
 import { viteSingleFile } from 'vite-plugin-singlefile'
 
 // Each page builds to one self-contained HTML file, so it can be hosted anywhere.
-// The single-file plugin takes one entry at a time, hence a build mode per extra page.
-// "wordpress" is the heuristics page on Preact, small enough to paste into a page builder.
+// The single-file plugin takes one entry at a time, hence one build mode per page.
+// A "-wordpress" suffix builds the same page on Preact, small enough to paste into a page builder.
 export default defineConfig(({ mode }) => {
-  const slim = mode === 'wordpress'
+  const [, page, slim] = mode.match(/^(heuristics|mirror)(-wordpress)?$/) ?? []
   return {
     plugins: [react(), viteSingleFile()],
     resolve: {
@@ -20,8 +20,8 @@ export default defineConfig(({ mode }) => {
     },
     build: {
       outDir: slim ? 'dist/wordpress' : 'dist',
-      emptyOutDir: mode === 'production',
-      rolldownOptions: { input: mode === 'production' ? 'index.html' : 'heuristics.html' },
+      emptyOutDir: !page,
+      rolldownOptions: { input: `${page ?? 'index'}.html` },
     },
   }
 })

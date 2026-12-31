@@ -4,9 +4,9 @@ A radial command dial for React. A pill opens into a ring of tools: direction pi
 
 ```bash
 npm install
-npm run dev     # demo at /, heuristics piece at /heuristics.html
+npm run dev     # demo at /, other pieces at /heuristics.html and /mirror.html
 npm test        # geometry and spring tests
-npm run build   # self-contained dist/index.html and dist/heuristics.html
+npm run build   # one self-contained HTML file per page in dist
 ```
 
 ## Use
@@ -41,6 +41,14 @@ Copy `src/radial-dial` into a project to use it. React is its only dependency. C
 - `trigger`: set the text and icon of the closed pill.
 - `onHighlight`: follow what is being pointed at.
 
+## RTL mirror
+
+`src/mirror` is a separate piece about right-to-left design. A seam turns a banking app from English to Arabic. The layout mirrors through `dir="rtl"`; five parts refuse to flip and explain why.
+
+- `Screen.tsx`: the bank app, one markup for both languages.
+- `keepers.tsx`: the five parts that refuse, with their explanations in both languages.
+- `engine.ts`: the seam, the turning slats and the refusals.
+
 ## Controls
 
 | Input | Behaviour |
@@ -60,4 +68,4 @@ With reduced motion on, shapes change instantly and only fades remain.
 
 ## WordPress
 
-`npm run build` also writes `dist/heuristics-elementor.html`, a snippet for an Elementor HTML widget. It holds the heuristics page on Preact in an iframe, so theme styles cannot affect it, plus plain text for search engines.
+`npm run build` also writes `dist/heuristics-elementor.html` and `dist/mirror-elementor.html`, snippets for an Elementor HTML widget. Each holds its page on Preact in an iframe, so theme styles cannot affect it, plus plain text for search engines.

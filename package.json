@@ -5,11 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build && vite build --mode heuristics && vite build --mode wordpress && node scripts/wordpress.mjs",
+    "build": "tsc --noEmit && node scripts/build.mjs",
     "preview": "vite preview",
     "test": "vitest run"
   },
   "dependencies": {
+    "@fontsource-variable/alexandria": "^6.0.2",
     "@fontsource-variable/plus-jakarta-sans": "^6.0.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

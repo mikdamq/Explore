@@ -1,0 +1,215 @@
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  src: url('@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2') format('woff2');
+  font-weight: 200 800;
+}
+@font-face {
+  font-family: 'Alexandria';
+  src: url('@fontsource-variable/alexandria/files/alexandria-arabic-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F;
+}
+
+:root {
+  color-scheme: dark;
+  --red: #ff2d33;
+  --black: #0a0a0b;
+  --scale: min(1.08, calc((100svh - 52px) / 746px));
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--black);
+  font-family: 'Plus Jakarta Sans', 'Alexandria', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+main {
+  position: relative;
+  min-height: 100svh;
+  overflow: clip;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+}
+/* The page is split by the seam too: English on black, Arabic on red. */
+.field {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  background: var(--red);
+  transform: translateX(var(--seam, 60%));
+}
+
+/* Words, one column per language, each starting from its own side. */
+.panel { position: relative; padding: 32px clamp(24px, 4vw, 64px); max-width: 520px; }
+.panel-en { color: #fff; padding-inline-end: 84px; }
+.panel-ar { color: var(--black); padding-inline-end: 84px; justify-self: end; }
+.words { min-height: 250px; display: flex; flex-direction: column; justify-content: flex-end; animation: arrive 0.4s cubic-bezier(0.2, 0.8, 0.3, 1); }
+@keyframes arrive { from { opacity: 0; transform: translateY(8px); } }
+h1, h2 { margin: 0; font-size: clamp(30px, 3.3vw, 50px); font-weight: 750; line-height: 1.08; letter-spacing: -0.035em; text-wrap: balance; }
+p { margin: 16px 0 0; font-size: clamp(16px, 1.3vw, 19px); line-height: 1.5; text-wrap: pretty; }
+.panel-en p { color: #cfcacb; }
+/* Arabic letters join, so tracking stays at zero, and marks need taller lines. */
+[lang='ar'] :is(h1, h2) { letter-spacing: 0; line-height: 1.35; font-weight: 700; }
+[lang='ar'] p { line-height: 1.8; }
+ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 28px 0 0; padding: 0; list-style: none; }
+.panel button {
+  min-height: 44px;
+  padding: 0 17px;
+  border: 0;
+  border-radius: 22px;
+  background: none;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+  color: inherit;
+  font-family: inherit;
+  font-size: 14.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.panel-en button[aria-pressed='true'] { background: var(--red); color: var(--black); box-shadow: none; }
+.panel-ar button[aria-pressed='true'] { background: var(--black); color: #fff; box-shadow: none; }
+button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
+/* The phone. */
+.device {
+  position: relative;
+  width: calc(356px * var(--scale));
+  height: calc(var(--height, 724px) * var(--scale));
+}
+.stage {
+  position: absolute;
+  left: 50%;
+  width: 336px;
+  margin-left: -168px;
+  transform: scale(var(--scale));
+  transform-origin: 50% 0;
+  height: var(--height, 724px);
+  border-radius: 42px;
+  background: #060607;
+  box-shadow: 0 0 0 9px #17171a, 0 0 0 10.5px #3a3a3f, 0 30px 70px rgb(0 0 0 / 0.5);
+  perspective: 900px;
+  overflow: hidden;
+  cursor: ew-resize;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.flat, .mark, .marks { position: absolute; top: 0; left: 0; }
+.slat { position: absolute; top: 0; height: 100%; transform-style: preserve-3d; visibility: hidden; }
+.face { position: absolute; inset: 0; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.face-ar { transform: rotateY(180deg); }
+.shade { position: absolute; inset: 0; opacity: 0; background: linear-gradient(90deg, #ff2d33, #2a0305); }
+.crack {
+  position: absolute;
+  left: -70px;
+  top: 0;
+  width: 140px;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, #ff2d33 40%, #ffd9d8 50%, #ff2d33 60%, transparent);
+}
+
+/* The bank app. Red is left out on purpose, so it can mean one thing: this refuses to flip. */
+.screen {
+  width: 336px;
+  height: var(--height, 724px);
+  display: flex;
+  flex-direction: column;
+  padding: 0 18px;
+  background: #fff;
+  color: #101012;
+  font-size: 13.5px;
+  line-height: 1.3;
+}
+.screen svg, .mark svg { width: 21px; height: 21px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+[dir='rtl'] .flip { transform: scaleX(-1); }
+.screen small { font-weight: 500; }
+.status { display: flex; justify-content: space-between; align-items: center; height: 42px; padding: 6px 12px 0; font-weight: 700; }
+.status i { width: 25px; height: 12px; border-radius: 4px; border: 1.5px solid; background: linear-gradient(currentColor, currentColor) 2px 2px / 15px 5px no-repeat; }
+[dir='rtl'] .status i { background-position: right 2px top 2px; }
+.top { display: flex; align-items: center; gap: 12px; height: 48px; font-size: 16.5px; }
+.top b { flex: 1; font-weight: 700; }
+.card { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; padding: 17px 18px 13px; border-radius: 20px; background: linear-gradient(135deg, #2a2a2f, #0c0c0e); color: #fff; }
+.card > span:first-child { color: #c3c3c9; }
+.card strong { font-size: 29px; font-weight: 700; line-height: 1.2; }
+.card strong small { font-size: 15px; }
+.actions { display: grid; grid-template-columns: repeat(4, 1fr); padding: 15px 0 13px; text-align: center; font-size: 12.5px; font-weight: 600; }
+.actions span { display: grid; justify-items: center; gap: 6px; }
+.actions i { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 16px; background: #ededf0; }
+.goal { display: flex; flex-wrap: wrap; justify-content: space-between; padding: 12px 14px 14px; border-radius: 16px; background: #f3f3f5; }
+.goal i { width: 100%; height: 8px; margin-top: 9px; border-radius: 4px; background: #d5d5da; overflow: hidden; }
+.goal i::before { content: ''; display: block; width: 65%; height: 100%; border-radius: 4px; background: #101012; }
+.row { display: flex; align-items: center; gap: 12px; height: var(--row, 66px); border-bottom: 1px solid #ececef; }
+.row > span:not(.keep) { flex: 1; display: grid; justify-items: start; gap: 2px; min-width: 0; }
+.row b { font-weight: 650; }
+.row span small { font-size: 12.5px; color: #5d5d64; }
+.row em { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 12px; background: #101012; color: #fff; font-style: normal; font-weight: 700; }
+.amount { white-space: nowrap; }
+.amount small { font-size: 11.5px; }
+.tabs { margin-top: auto; display: grid; grid-template-columns: repeat(4, 1fr); height: 66px; padding-top: 8px; text-align: center; font-size: 11.5px; font-weight: 600; color: #6a6a71; }
+.tabs span { display: grid; justify-items: center; align-content: start; gap: 3px; }
+.tabs .on { color: #101012; }
+
+/* Parts that refuse. Same box in both languages; the lifted copy turns red. */
+.keep { display: inline-grid; place-items: center; white-space: nowrap; font-weight: 600; font-variant-numeric: tabular-nums; }
+.keep-card { margin: 4px -9px 0; padding: 4px 9px; border-radius: 9px; font-size: 14.5px; letter-spacing: 0.04em; }
+.keep-phone { margin: 0 -7px; padding: 2px 7px; border-radius: 7px; font-size: 13px; }
+.keep-play { width: 38px; height: 38px; border-radius: 50%; background: #101012; color: #fff; }
+.keep-clock { width: 36px; height: 36px; border-radius: 12px; background: #ededf0; }
+.keep-check { width: 26px; height: 26px; border-radius: 50%; background: #ededf0; }
+.keep-check svg { width: 16px; height: 16px; stroke-width: 3; }
+.screen[lang='ar'] .keep { visibility: hidden; }
+.mark { visibility: hidden; pointer-events: none; font-size: 13.5px; line-height: 1.3; will-change: transform; }
+.mark .keep { margin: 0; background: var(--red); color: var(--black); box-shadow: 0 0 calc(26px * var(--glow, 0)) rgb(255 45 51 / var(--glow, 0)); }
+
+/* The seam runs the full height of the page. */
+.seam {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -22px;
+  width: 44px;
+  transform: translateX(var(--seam, 60%));
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+.seam::before { content: ''; position: absolute; inset: 0 21px; background: #fff; box-shadow: 0 0 18px 3px rgb(255 45 51 / 0.9), 0 0 5px 1px rgb(255 255 255 / 0.8); }
+.grip {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 52px;
+  height: 52px;
+  margin: -26px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--black);
+  box-shadow: 0 0 26px rgb(255 45 51 / 0.75), 0 4px 14px rgb(0 0 0 / 0.35);
+  transition: scale 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.grip svg { width: 25px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.grip:hover, [data-dragging] .grip { scale: 1.12; }
+.grip:focus-visible { outline: 3px solid var(--black); outline-offset: 0; box-shadow: 0 0 0 6px #fff; }
+
+/* Narrow screens: phone first, and the two languages share a strip at the bottom. */
+@media (max-width: 939px) {
+  :root { --height: 584px; --row: 57px; --scale: min(calc((100svh - 206px) / 584px), 1.05, calc((100vw - 78px) / 336px)); }
+  .status, .tabs { display: none; }
+  .top { height: 58px; margin-top: 4px; }
+  main { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; align-items: stretch; padding-top: 18px; gap: 18px 0; }
+  .device { grid-column: 1 / -1; grid-row: 1; justify-self: center; }
+  .panel { grid-row: 2; max-width: none; width: 100%; padding: 13px 16px 16px; z-index: 1; }
+  .panel-en { background: var(--black); }
+  .panel-ar { background: var(--red); }
+  .words { min-height: 0; justify-content: flex-start; }
+  h1, h2 { font-size: 19px; line-height: 1.15; letter-spacing: -0.02em; }
+  p { margin-top: 7px; font-size: 14px; line-height: 1.42; }
+  [lang='ar'] :is(h1, h2) { line-height: 1.4; }
+  [lang='ar'] p { line-height: 1.65; }
+  /* No room for the lists: here the red parts on the phone are the buttons. */
+  .panel ul { display: none; }
+  .grip { top: calc(18px + 292px * var(--scale)); }
+}
+@media (prefers-reduced-motion: reduce) { .words { animation: none; } .grip { transition: none; } }
