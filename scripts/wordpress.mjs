@@ -25,6 +25,9 @@ const laws = readFileSync('src/laws/laws.ts', 'utf8')
 
 const journey = readFileSync('src/journey/steps.ts', 'utf8')
 
+const game = readFileSync('src/puck/game.ts', 'utf8')
+const notes = pick(game, 'note', 4)
+
 const pieces = [
   {
     file: 'heuristics',
@@ -68,6 +71,14 @@ ${list(pick(laws, 'name', 4), pick(laws, 'statement', 4), 8)}`,
     text: `<h1>A user journey map you can pull</h1>
 <p>Six steps of buying something online, tied to one string. A weight slides to the worst moment. How to fix each one:</p>
 ${list(pick(journey, 'name', 4), pick(journey, 'fix', 4), 6)}`,
+  },
+  {
+    file: 'puck',
+    title: 'Priority Puck',
+    background: '#ff2d33',
+    text: `<h1>Learn to prioritise with one puck</h1>
+<p>A short game about impact and effort. Flick each idea to where it belongs.</p>
+${list(pick(game, 'verdict', 4).slice(2), pick(game, 'lesson', 4).slice(2).map((l, i) => `${notes[i + 2]}. ${l}`), 4)}`,
   },
 ]
 

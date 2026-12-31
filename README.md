@@ -4,7 +4,7 @@ A radial command dial for React. A pill opens into a ring of tools: direction pi
 
 ```bash
 npm install
-npm run dev     # demo at /, other pieces at /heuristics.html, /mirror.html, /diamond.html, /laws.html and /journey.html
+npm run dev     # demo at /, other pieces at /heuristics.html, /mirror.html, /diamond.html, /laws.html, /journey.html and /puck.html
 npm test        # geometry and spring tests
 npm run build   # one self-contained HTML file per page in dist
 ```
@@ -74,6 +74,13 @@ Copy `src/radial-dial` into a project to use it. React is its only dependency. C
 - `engine.ts`: springs and drawing.
 - `sound.ts`: optional plucked notes, off by default.
 
+## Priority Puck
+
+`src/puck` is a short game about impact and effort. One puck, seven calls: first impact, then effort, then both, then a final choice and a score.
+
+- `game.ts`: the ideas, the rules and all the words. Pure functions, unit tested.
+- `engine.ts`: holding, throwing, bouncing and settling.
+
 ## Controls
 
 | Input | Behaviour |
@@ -93,4 +100,4 @@ With reduced motion on, shapes change instantly and only fades remain.
 
 ## WordPress
 
-`npm run build` also writes `dist/heuristics-elementor.html`, `dist/mirror-elementor.html`, `dist/diamond-elementor.html`, `dist/laws-elementor.html` and `dist/journey-elementor.html`, snippets for an Elementor HTML widget. Each holds its page on Preact in an iframe, so theme styles cannot affect it, plus plain text for search engines.
+`npm run build` also writes `dist/heuristics-elementor.html`, `dist/mirror-elementor.html`, `dist/diamond-elementor.html`, `dist/laws-elementor.html`, `dist/journey-elementor.html` and `dist/puck-elementor.html`, snippets for an Elementor HTML widget. Each holds its page on Preact in an iframe, so theme styles cannot affect it, plus plain text for search engines.
