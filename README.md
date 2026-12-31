@@ -4,7 +4,7 @@ A radial command dial for React. A pill opens into a ring of tools: direction pi
 
 ```bash
 npm install
-npm run dev     # demo at /, other pieces at /heuristics.html, /mirror.html and /diamond.html
+npm run dev     # demo at /, other pieces at /heuristics.html, /mirror.html, /diamond.html and /laws.html
 npm test        # geometry and spring tests
 npm run build   # one self-contained HTML file per page in dist
 ```
@@ -57,6 +57,14 @@ Copy `src/radial-dial` into a project to use it. React is its only dependency. C
 - `geometry.ts`: layout, slat borders and hit testing, for the wide and the phone layout.
 - `engine.ts`: springs and drawing.
 
+## Laws of UX button
+
+`src/laws` is one button that proves eight laws by how it behaves, and times you while it does.
+
+- `laws.ts`: a small script per law: the pieces the button becomes and what a press does. Pure functions, so the rules are unit tested.
+- `engine.ts`: springs that split, move and fold the pieces.
+- `src/shared/poster.tsx`: the red and black page this and the Double Diamond stand on.
+
 ## Controls
 
 | Input | Behaviour |
@@ -76,4 +84,4 @@ With reduced motion on, shapes change instantly and only fades remain.
 
 ## WordPress
 
-`npm run build` also writes `dist/heuristics-elementor.html`, `dist/mirror-elementor.html` and `dist/diamond-elementor.html`, snippets for an Elementor HTML widget. Each holds its page on Preact in an iframe, so theme styles cannot affect it, plus plain text for search engines.
+`npm run build` also writes `dist/heuristics-elementor.html`, `dist/mirror-elementor.html`, `dist/diamond-elementor.html` and `dist/laws-elementor.html`, snippets for an Elementor HTML widget. Each holds its page on Preact in an iframe, so theme styles cannot affect it, plus plain text for search engines.

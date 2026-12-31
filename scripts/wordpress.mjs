@@ -21,6 +21,8 @@ const phases = readFileSync('src/diamond/phases.ts', 'utf8')
 const methods = [...phases.matchAll(/^      m\('(.*)', '(.*)'\),$/gm)].map((m) => m[1])
 const aims = pick(phases, 'aim', 4).map((aim, i) => `${aim} ${methods.slice(i * 5, i * 5 + 5).join(', ')}.`)
 
+const laws = readFileSync('src/laws/laws.ts', 'utf8')
+
 const pieces = [
   {
     file: 'heuristics',
@@ -48,6 +50,14 @@ ${list(every(names, 1), every(whys, 1), 5)}
     text: `<h1>The Double Diamond design process</h1>
 <p>The Design Council's four phases as one interactive component. Pick a method for each phase.</p>
 ${list(pick(phases, 'name', 4), aims, 4)}`,
+  },
+  {
+    file: 'laws',
+    title: 'Laws of UX button',
+    background: '#ff2d33',
+    text: `<h1>Eight laws of UX in one button</h1>
+<p>One button that changes how it behaves to prove each law, and times you while it does.</p>
+${list(pick(laws, 'name', 4), pick(laws, 'statement', 4), 8)}`,
   },
 ]
 

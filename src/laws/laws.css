@@ -1,0 +1,141 @@
+/* Red: a black button, and white for the one that stands out. */
+.lb {
+  --face: linear-gradient(#1d1819, #070606);
+  --label: #fff;
+  --rim: #fff;
+  --odd: #fff;
+  --odd-label: #0a0a0b;
+  --odd-rim: #fff;
+  --dull: #a5131a;
+  --fill-tone: #ff2d33;
+  --words: #0a0a0b;
+  --cast: rgb(90 0 6 / 0.35);
+  --iris: conic-gradient(#fff, #ffb3af, #ff7a78, #fff, #ff9d99, #ff6a6a, #fff);
+
+  display: grid;
+  justify-items: center;
+  width: 100%;
+  color: var(--words);
+  -webkit-tap-highlight-color: transparent;
+}
+/* Black: a red button, and white for the one that stands out. */
+:root[data-skin='black'] .lb {
+  --face: linear-gradient(#ff3a40, #f5242a);
+  --label: #0a0a0b;
+  --rim: #ff6d70;
+  --dull: #55555b;
+  --fill-tone: #fff;
+  --words: #fff;
+  --cast: rgb(0 0 0 / 0.6);
+  --iris: conic-gradient(#ff2d33, #ff8f8b, #fff, #ff2d33, #5c0008, #ff2d33, #ffb3af, #ff2d33);
+}
+
+.lb-stage { position: relative; width: min(100%, 980px, 128svh); user-select: none; -webkit-user-select: none; }
+.lb-scaler { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform: scale(var(--scale, 1)); }
+
+.lb-piece {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--label);
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  outline: none;
+  -webkit-touch-callout: none;
+}
+/* Invisible slack, so a small piece is small to look at but fair to touch. */
+.lb-piece::before { content: ''; position: absolute; inset: -5px; border-radius: inherit; }
+.lb-piece[data-tone='odd'] { z-index: 1; color: var(--odd-label); }
+
+.lb-piece[data-tone='dull'] { color: #fff; }
+
+.lb-face {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  background: var(--face);
+  box-shadow: 0 0 0 3px var(--rim), 0 14px 34px var(--cast);
+}
+[data-tone='odd'] > .lb-face { background: var(--odd); box-shadow: 0 0 0 3px var(--odd-rim), 0 14px 34px var(--cast); }
+[data-tone='dull'] > .lb-face { background: var(--dull); box-shadow: none; }
+.lb-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--fill-tone);
+  transform: scaleX(var(--fill, 0));
+  transform-origin: 0 50%;
+}
+[data-tone='dull'] .lb-fill { background: rgb(0 0 0 / 0.3); }
+
+.lb-glow {
+  position: absolute;
+  inset: -10px;
+  border-radius: inherit;
+  background: var(--iris);
+  filter: blur(12px);
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.lb-piece[data-done] > .lb-glow { opacity: 1; }
+@media (hover: hover) {
+  .lb:not([data-dead]) .lb-piece:not([data-tone='dull']):hover > .lb-glow { opacity: 1; }
+}
+.lb-piece:focus-visible > .lb-face { outline: 3px solid var(--words); outline-offset: 6px; }
+
+.lb-text {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  white-space: nowrap;
+  animation: lb-in 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+.lb-text b { font-weight: 700; letter-spacing: -0.025em; font-variant-numeric: tabular-nums; line-height: 1.15; }
+.lb-text i { font-style: normal; font-size: 16px; font-weight: 500; margin-top: 5px; }
+@keyframes lb-in { from { opacity: 0; transform: translateY(14px) scale(0.94); } }
+
+.lb-hint {
+  margin: 10px 16px 0;
+  min-height: 3.2em;
+  text-align: center;
+  font-size: 18px;
+  line-height: 1.5;
+  font-weight: 600;
+  text-wrap: balance;
+}
+.lb-hint span { display: block; font-weight: 500; }
+
+.lb-ticks { display: flex; margin-top: 14px; }
+.lb-ticks button {
+  display: grid;
+  place-items: center;
+  width: min(44px, 12vw);
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.lb-ticks button::before {
+  content: '';
+  width: 3px;
+  height: 12px;
+  border-radius: 2px;
+  background: var(--words);
+  opacity: 0.55;
+  transition: height 0.3s cubic-bezier(0.3, 1.6, 0.5, 1), width 0.3s, opacity 0.3s;
+}
+.lb-ticks button[data-seen]::before { width: 6px; border-radius: 3px; opacity: 1; }
+.lb-ticks button[aria-current]::before { height: 30px; opacity: 1; }
+.lb-ticks button:focus-visible { outline: 2px solid var(--words); outline-offset: -4px; border-radius: 10px; }
+
+@media (max-width: 700px) {
+  .lb-stage { width: min(100% - 16px, 460px, 56svh); }
+  .lb-hint { min-height: 4.6em; font-size: 17px; }
+  .lb-text i { font-size: 15px; }
+}
+@media (prefers-reduced-motion: reduce) { .lb-text { animation: none; } }
